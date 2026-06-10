@@ -8,12 +8,22 @@ dotenv.config();
 const app = express();
 const port = process.env.PORT || 3000;
 
+import { authenticateJWT, authorizeRole } from './middlewares/authMiddleware';
 import authRoutes from './routes/authRoutes';
+import userRoutes from './routes/userRoutes';
+import employeeRoutes from './routes/employeeRoutes';
 
 app.use(cors());
 app.use(bodyParser.json());
 
 app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/employees', employeeRoutes);
+
+// Test Protected Route
+app.get('/api/protected', authenticateJWT, authorizeRole(['Admin', 'Manager']), (req, res) => {
+    res.json({ status: 'OK', message: 'PRM API is running' });
+});
 
 app.get('/health', (req, res) => {
     res.json({ status: 'OK', message: 'PRM API is running' });

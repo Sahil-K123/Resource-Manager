@@ -2,6 +2,8 @@ import inquirer from 'inquirer';
 import chalk from 'chalk';
 import { showLoginScreen } from './screens/AuthScreen.js';
 import { showChangePasswordScreen } from './screens/ChangePasswordScreen.js';
+import { showEmployeeMenu } from './screens/EmployeeScreen.js';
+import { showUserMenu } from './screens/UserScreen.js';
 import { state } from './utils/AppState.js';
 
 const showMainMenu = async () => {
@@ -70,7 +72,11 @@ const showMainMenu = async () => {
             continue;
         }
 
-        if (action.includes('Logout')) {
+        if (action.includes('Manage Employees')) {
+            await showEmployeeMenu();
+        } else if (action.includes('Manage Users')) {
+            await showUserMenu();
+        } else if (action.includes('Logout')) {
             state.clearAuth();
             console.log(chalk.green('\nLogged out successfully.'));
             break;

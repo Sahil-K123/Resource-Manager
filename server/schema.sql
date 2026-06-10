@@ -19,3 +19,26 @@ CREATE TABLE users (
 -- Insert a default Admin user (Password is 'Admin@123' hashed with bcrypt)
 INSERT INTO users (full_name, email, username, password_hash, role, force_password_change) 
 VALUES ('System Admin', 'admin@prm.com', 'admin', '$2b$10$CLn2WevMO0bEYSRXUm/.auYU6pkrR/EodkfvVcdLmzegKmISqXlpW', 'Admin', 1);
+
+-- Phase 4: Employee & User API
+CREATE TABLE employees (
+    id INT IDENTITY(101,1) PRIMARY KEY, -- Starting from 101 to match BRD examples
+    user_id INT UNIQUE NOT NULL FOREIGN KEY REFERENCES users(id),
+    department NVARCHAR(100),
+    manager_id INT FOREIGN KEY REFERENCES employees(id),
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE()
+);
+
+CREATE TABLE skills (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    name NVARCHAR(100) UNIQUE NOT NULL,
+    category NVARCHAR(50) CHECK (category IN ('Backend', 'Frontend', 'DevOps', 'QA', 'Other')) NOT NULL
+);
+
+CREATE TABLE employee_skills (
+    employee_id INT FOREIGN KEY REFERENCES employees(id),
+    skill_id INT FOREIGN KEY REFERENCES skills(id),
+    proficiency NVARCHAR(50) CHECK (proficiency IN ('Beginner', 'Intermediate', 'Advanced')) NOT NULL,
+    PRIMARY KEY (employee_id, skill_id)
+);
