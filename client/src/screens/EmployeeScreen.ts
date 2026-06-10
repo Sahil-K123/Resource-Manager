@@ -3,7 +3,7 @@ import chalk from 'chalk';
 import Table from 'cli-table3';
 import { 
     getAllEmployees, 
-    updateDepartment, 
+    updateEmployeeDepartment, 
     assignManager, 
     getEmployeeSkills, 
     addEmployeeSkill,
@@ -86,7 +86,7 @@ const handleUpdateEmployee = async () => {
         { type: 'input', name: 'newDept', message: 'New Department:' }
     ]);
     try {
-        await updateDepartment(parseInt(empId), newDept);
+        await updateEmployeeDepartment(parseInt(empId), newDept);
         console.log(chalk.green('\nEmployee updated. ✓'));
     } catch (error) {
         console.log(chalk.red('\nFailed to update employee.'));

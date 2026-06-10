@@ -5,7 +5,17 @@ export const getAllEmployees = async () => {
     return response.data;
 };
 
-export const updateDepartment = async (id: number, department: string) => {
+export const getEmployeeByUserId = async (userId: number) => {
+    const response = await apiClient.get(`/employees/user/${userId}`);
+    return response.data;
+};
+
+export const getTeamByManagerId = async (managerId: number) => {
+    const response = await apiClient.get(`/employees/manager/${managerId}`);
+    return response.data;
+};
+
+export const updateEmployeeDepartment = async (id: number, department: string) => {
     const response = await apiClient.put(`/employees/${id}/department`, { department });
     return response.data;
 };

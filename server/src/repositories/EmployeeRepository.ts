@@ -66,6 +66,69 @@ export class EmployeeRepository {
         };
     }
 
+    async findByUserId(userId: number): Promise<Employee | null> {
+        const pool = await poolPromise;
+        const result = await pool.request()
+            .input('UserId', userId)
+            .query(`
+                SELECT e.id, e.user_id, e.department, e.manager_id, e.created_at, e.updated_at,
+                       u.full_name, u.email, u.status,
+                       m.full_name as manager_name
+                FROM employees e
+                INNER JOIN users u ON e.user_id = u.id
+                LEFT JOIN employees mgr_e ON e.manager_id = mgr_e.id
+                LEFT JOIN users m ON mgr_e.user_id = m.id
+                WHERE e.user_id = @UserId
+            `);
+
+        if (result.recordset.length === 0) return null;
+        
+        const row = result.recordset[0];
+        return {
+            id: row.id,
+            user_id: row.user_id,
+            department: row.department,
+            manager_id: row.manager_id,
+            created_at: row.created_at,
+            updated_at: row.updated_at,
+            user: {
+                id: row.user_id,
+                full_name: row.full_name,
+                email: row.email,
+                status: row.status
+            },
+            manager_name: row.manager_name
+        };
+    }
+
+    async findByManagerId(managerId: number): Promise<Employee[]> {
+        const pool = await poolPromise;
+        const result = await pool.request()
+            .input('ManagerId', managerId)
+            .query(`
+                SELECT e.id, e.user_id, e.department, e.manager_id, e.created_at, e.updated_at,
+                       u.full_name, u.email, u.status
+                FROM employees e
+                INNER JOIN users u ON e.user_id = u.id
+                WHERE e.manager_id = @ManagerId
+            `);
+
+        return result.recordset.map((row: any) => ({
+            id: row.id,
+            user_id: row.user_id,
+            department: row.department,
+            manager_id: row.manager_id,
+            created_at: row.created_at,
+            updated_at: row.updated_at,
+            user: {
+                id: row.user_id,
+                full_name: row.full_name,
+                email: row.email,
+                status: row.status
+            }
+        }));
+    }
+
     async create(userId: number): Promise<number> {
         const pool = await poolPromise;
         const result = await pool.request()

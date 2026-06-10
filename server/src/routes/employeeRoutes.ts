@@ -6,17 +6,20 @@ import {
     getEmployeeSkills, 
     addEmployeeSkill, 
     updateEmployeeSkill, 
-    removeEmployeeSkill 
+    removeEmployeeSkill,
+    getEmployeeByUserId,
+    getTeamByManagerId
 } from '../controllers/EmployeeController';
 import { authenticateJWT, authorizeRole } from '../middlewares/authMiddleware';
 
 const router = Router();
 
-// All employee routes require Admin privileges
-router.use(authenticateJWT, authorizeRole(['Admin']));
+router.use(authenticateJWT);
 
-router.get('/', getAllEmployees);
-router.put('/:id/department', updateEmployeeDepartment);
+router.get('/', authorizeRole(['Admin', 'Manager']), getAllEmployees);
+router.get('/user/:userId', getEmployeeByUserId);
+router.get('/manager/:managerId', authorizeRole(['Admin', 'Manager']), getTeamByManagerId);
+router.put('/:id/department', authorizeRole(['Admin', 'Manager']), updateEmployeeDepartment);
 router.put('/:id/manager', assignManager);
 
 router.get('/:id/skills', getEmployeeSkills);

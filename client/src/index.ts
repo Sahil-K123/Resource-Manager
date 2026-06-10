@@ -2,9 +2,11 @@ import inquirer from 'inquirer';
 import chalk from 'chalk';
 import { showLoginScreen } from './screens/AuthScreen.js';
 import { showChangePasswordScreen } from './screens/ChangePasswordScreen.js';
-import { showEmployeeMenu } from './screens/EmployeeScreen.js';
 import { showUserMenu } from './screens/UserScreen.js';
+import { showEmployeeMenu } from './screens/EmployeeScreen.js';
 import { showProjectMenu } from './screens/ProjectScreen.js';
+import { showAdminAllocations } from './screens/AllocationScreen.js';
+import { showManagerMenu } from './screens/ManagerScreen.js';
 import { state } from './utils/AppState.js';
 
 const showMainMenu = async () => {
@@ -29,12 +31,11 @@ const showMainMenu = async () => {
         let choices: string[] = [];
         if (user?.role === 'Admin') {
             choices = [
-                '1. Manage Employees',
-                '2. Manage Projects',
-                '3. View All Allocations',
-                '4. Manage Users',
-                '5. System Configuration',
-                '6. Logout'
+                '1. Manage Users',
+                '2. Manage Employees',
+                '3. Manage Projects',
+                '4. View All Allocations',
+                '5. Logout'
             ];
         } else if (user?.role === 'Manager') {
             choices = [
@@ -73,12 +74,14 @@ const showMainMenu = async () => {
             continue;
         }
 
-        if (action.includes('Manage Employees')) {
-            await showEmployeeMenu();
-        } else if (action.includes('Manage Users')) {
+        if (action.includes('Manage Users')) {
             await showUserMenu();
+        } else if (action.includes('Manage Employees')) {
+            await showEmployeeMenu();
         } else if (action.includes('Manage Projects')) {
             await showProjectMenu();
+        } else if (action.includes('View All Allocations')) {
+            await showAdminAllocations();
         } else if (action.includes('Logout')) {
             state.clearAuth();
             console.log(chalk.green('\nLogged out successfully.'));

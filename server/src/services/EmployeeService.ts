@@ -20,6 +20,19 @@ export class EmployeeService {
         return await this.employeeRepository.findById(id);
     }
 
+    async getEmployeeByUserId(userId: number): Promise<Employee | null> {
+        return await this.employeeRepository.findByUserId(userId);
+    }
+
+    async getTeamByManagerId(managerId: number): Promise<Employee[]> {
+        const team = await this.employeeRepository.findByManagerId(managerId);
+        // Map skills to each team member
+        for (const emp of team) {
+            emp.skills = await this.skillRepository.findEmployeeSkills(emp.id);
+        }
+        return team;
+    }
+
     async updateDepartment(id: number, department: string): Promise<void> {
         const employee = await this.employeeRepository.findById(id);
         if (!employee) throw new Error('Employee not found');
@@ -28,7 +41,7 @@ export class EmployeeService {
 
     async assignManager(employeeId: number, managerId: number): Promise<void> {
         if (employeeId === managerId) throw new Error('Employee cannot be their own manager');
-        
+
         const employee = await this.employeeRepository.findById(employeeId);
         if (!employee) throw new Error('Employee not found');
 

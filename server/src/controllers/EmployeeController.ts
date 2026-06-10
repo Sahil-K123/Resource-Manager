@@ -13,6 +13,34 @@ export const getAllEmployees = async (req: Request, res: Response) => {
     }
 };
 
+export const getEmployeeByUserId = async (req: Request, res: Response) => {
+    try {
+        const id = parseInt(req.params.userId as string);
+        if (isNaN(id)) return res.status(400).json({ message: 'Invalid payload' });
+
+        const employee = await employeeService.getEmployeeByUserId(id);
+        if (!employee) return res.status(404).json({ message: 'Employee not found for this user' });
+        
+        res.json(employee);
+    } catch (error: any) {
+        console.error('Get Employee By User Error:', error);
+        res.status(500).json({ message: 'Internal server error' });
+    }
+};
+
+export const getTeamByManagerId = async (req: Request, res: Response) => {
+    try {
+        const id = parseInt(req.params.managerId as string);
+        if (isNaN(id)) return res.status(400).json({ message: 'Invalid payload' });
+
+        const team = await employeeService.getTeamByManagerId(id);
+        res.json(team);
+    } catch (error: any) {
+        console.error('Get Team Error:', error);
+        res.status(500).json({ message: 'Internal server error' });
+    }
+};
+
 export const updateEmployeeDepartment = async (req: Request, res: Response) => {
     try {
         const id = parseInt(req.params.id as string);
