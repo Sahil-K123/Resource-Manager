@@ -7,6 +7,7 @@ import { showEmployeeMenu } from './screens/EmployeeScreen.js';
 import { showProjectMenu } from './screens/ProjectScreen.js';
 import { showAdminAllocations } from './screens/AllocationScreen.js';
 import { showManagerMenu } from './screens/ManagerScreen.js';
+import { TimesheetScreen } from './screens/TimesheetScreen.js';
 import { state } from './utils/AppState.js';
 
 const showMainMenu = async () => {
@@ -82,6 +83,10 @@ const showMainMenu = async () => {
             await showProjectMenu();
         } else if (action.includes('View All Allocations')) {
             await showAdminAllocations();
+        } else if (action.includes('Resource Dashboard') || action.includes('Allocate Resource')) {
+            await showManagerMenu();
+        } else if (action.includes('Timesheet')) {
+            await TimesheetScreen.showMenu();
         } else if (action.includes('Logout')) {
             state.clearAuth();
             console.log(chalk.green('\nLogged out successfully.'));

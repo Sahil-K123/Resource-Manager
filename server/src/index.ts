@@ -14,6 +14,8 @@ import userRoutes from './routes/userRoutes';
 import employeeRoutes from './routes/employeeRoutes';
 import projectRoutes from './routes/projectRoutes';
 import allocationRoutes from './routes/allocationRoutes';
+import timesheetRoutes from './routes/timesheetRoutes';
+import { startCronJobs } from './jobs/cronJobs';
 
 app.use(cors());
 app.use(bodyParser.json());
@@ -23,6 +25,10 @@ app.use('/api/users', userRoutes);
 app.use('/api/employees', employeeRoutes);
 app.use('/api/projects', projectRoutes);
 app.use('/api/allocations', allocationRoutes);
+app.use('/api/timesheets', timesheetRoutes);
+
+// Start cron jobs
+startCronJobs();
 
 // Test Protected Route
 app.get('/api/protected', authenticateJWT, authorizeRole(['Admin', 'Manager']), (req, res) => {
