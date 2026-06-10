@@ -11,6 +11,14 @@ export class UserRepository {
         return result.recordset[0] || null;
     }
 
+    async findByUsername(username: string): Promise<User | null> {
+        const pool = await poolPromise;
+        const result = await pool.request()
+            .input('Username', username)
+            .query('SELECT * FROM users WHERE username = @Username');
+        return result.recordset[0] || null;
+    }
+
     async updatePassword(id: number, passwordHash: string): Promise<void> {
         const pool = await poolPromise;
         await pool.request()
