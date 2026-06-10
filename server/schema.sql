@@ -42,3 +42,30 @@ CREATE TABLE employee_skills (
     proficiency NVARCHAR(50) CHECK (proficiency IN ('Beginner', 'Intermediate', 'Advanced')) NOT NULL,
     PRIMARY KEY (employee_id, skill_id)
 );
+
+-- Phase 5: Project API
+CREATE TABLE projects (
+    id INT IDENTITY(201,1) PRIMARY KEY, -- Starting from 201 to match BRD
+    name NVARCHAR(255) NOT NULL,
+    description NVARCHAR(MAX),
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL,
+    status NVARCHAR(50) CHECK (status IN ('PLANNED', 'ACTIVE', 'ON_HOLD', 'COMPLETED')) DEFAULT 'PLANNED',
+    manager_id INT FOREIGN KEY REFERENCES employees(id),
+    total_story_points INT DEFAULT 0,
+    health_status NVARCHAR(50) DEFAULT 'ON_TRACK',
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE(),
+    CHECK (start_date <= end_date)
+);
+
+CREATE TABLE milestones (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    project_id INT NOT NULL FOREIGN KEY REFERENCES projects(id),
+    title NVARCHAR(255) NOT NULL,
+    due_date DATE NOT NULL,
+    story_points INT NOT NULL DEFAULT 0,
+    status NVARCHAR(50) CHECK (status IN ('NOT_STARTED', 'IN_PROGRESS', 'DONE')) DEFAULT 'NOT_STARTED',
+    created_at DATETIME DEFAULT GETDATE(),
+    updated_at DATETIME DEFAULT GETDATE()
+);

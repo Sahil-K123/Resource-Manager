@@ -4,6 +4,7 @@ import { showLoginScreen } from './screens/AuthScreen.js';
 import { showChangePasswordScreen } from './screens/ChangePasswordScreen.js';
 import { showEmployeeMenu } from './screens/EmployeeScreen.js';
 import { showUserMenu } from './screens/UserScreen.js';
+import { showProjectMenu } from './screens/ProjectScreen.js';
 import { state } from './utils/AppState.js';
 
 const showMainMenu = async () => {
@@ -76,6 +77,8 @@ const showMainMenu = async () => {
             await showEmployeeMenu();
         } else if (action.includes('Manage Users')) {
             await showUserMenu();
+        } else if (action.includes('Manage Projects')) {
+            await showProjectMenu();
         } else if (action.includes('Logout')) {
             state.clearAuth();
             console.log(chalk.green('\nLogged out successfully.'));
