@@ -1,4 +1,12 @@
 node_modules/
 dist/
 .env
+server/env/.env
 *.log
+
+# Ignore all root-level temporary script files
+/*.js
+
+# Ignore SQL and schema dumps
+*.sql
+*_schema.txt

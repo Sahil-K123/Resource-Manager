@@ -9,7 +9,7 @@ export interface TimesheetEntry {
 
 export interface Timesheet {
     id: number;
-    employee_id: number;
+    profile_id: number;
     week_start_date: string | Date;
     status: 'Submitted' | 'Approved' | 'Rejected' | 'Missed';
     total_hours: number;

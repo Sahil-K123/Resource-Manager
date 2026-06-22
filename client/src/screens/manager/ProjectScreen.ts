@@ -1,7 +1,4 @@
 import inquirer from 'inquirer';
-import chalk from 'chalk';
-// @ts-ignore
-import Table from 'cli-table3';
 import { 
     getAllProjects, 
     getProjectById,
@@ -10,26 +7,13 @@ import {
     getMilestones, 
     addMilestone,
     updateMilestone
-} from '../services/ProjectService.js';
-
-// Date helpers
-const parseDDMMYYYY = (dateStr: string) => {
-    const parts = dateStr.split('-');
-    if (parts.length !== 3) return null;
-    return `${parts[2]}-${parts[1]}-${parts[0]}`; // returns YYYY-MM-DD
-};
-
-const formatDDMMMYY = (dateStr: string) => {
-    const d = new Date(dateStr);
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return `${d.getDate().toString().padStart(2, '0')}-${months[d.getMonth()]}-${d.getFullYear().toString().substring(2)}`;
-};
+} from '../../services/ProjectService.js';
+import { parseDDMMYYYY, formatDDMMMYY } from '../../utils/dateHelpers.js';
+import { printHeader, createTable, printError, printSuccess } from '../../ui/components.js';
 
 export const showProjectMenu = async () => {
     while (true) {
-        console.log(chalk.blue('\n╔══════════════════════════════════════════════╗'));
-        console.log(chalk.blue('║    MANAGE PROJECTS                           ║'));
-        console.log(chalk.blue('╚══════════════════════════════════════════════╝\n'));
+        printHeader('MANAGE PROJECTS');
 
         const { action } = await inquirer.prompt([
             {
@@ -61,9 +45,7 @@ export const showProjectMenu = async () => {
 };
 
 const handleCreateProject = async () => {
-    console.log(chalk.blue('\n╔══════════════════════════════════════════════╗'));
-    console.log(chalk.blue('║    CREATE PROJECT                            ║'));
-    console.log(chalk.blue('╚══════════════════════════════════════════════╝\n'));
+    printHeader('CREATE PROJECT');
 
     try {
         const answers = await inquirer.prompt([
@@ -105,7 +87,6 @@ const handleCreateProject = async () => {
             }
         ]);
 
-        console.log('──────────────────────────────────────────────');
         const { confirm } = await inquirer.prompt([
             {
                 type: 'list',
@@ -128,28 +109,19 @@ const handleCreateProject = async () => {
                 manager_id: parseInt(answers.manager_id),
                 total_story_points: parseInt(answers.total_story_points)
             });
-            console.log(chalk.green('\nProject created successfully!'));
+            printSuccess('Project created successfully!');
         }
     } catch (error: any) {
-        console.log(chalk.red('\nFailed to create project:'), error.response?.data?.message || error.message);
+        printError('Failed to create project: ' + (error.response?.data?.message || error.message));
     }
 };
 
 const handleViewProjects = async () => {
-    console.log(chalk.blue('\n╔══════════════════════════════════════════════╗'));
-    console.log(chalk.blue('║    ALL PROJECTS                              ║'));
-    console.log(chalk.blue('╚══════════════════════════════════════════════╝\n'));
+    printHeader('ALL PROJECTS');
 
     try {
         const projects = await getAllProjects();
-        const table = new Table({
-            head: ['ID', 'Name', 'Manager', 'End Date', 'Status', 'SP Done/Total'],
-            style: { head: ['cyan'] },
-            chars: { 'top': '─', 'top-mid': '─', 'top-left': '─', 'top-right': '─',
-                     'bottom': '─', 'bottom-mid': '─', 'bottom-left': '─', 'bottom-right': '─',
-                     'left': '', 'left-mid': '', 'mid': '─', 'mid-mid': '─',
-                     'right': '', 'right-mid': '', 'middle': '   ' }
-        });
+        const table = createTable(['ID', 'Name', 'Manager', 'End Date', 'Status', 'SP Done/Total']);
 
         projects.forEach((p: any) => {
             table.push([
@@ -163,18 +135,14 @@ const handleViewProjects = async () => {
         });
 
         console.log(table.toString());
-        console.log('──────────────────────────────────────────────────────────────────────────────');
-        
         await inquirer.prompt([{ type: 'input', name: 'back', message: 'Press Enter to go [B] Back' }]);
     } catch (error: any) {
-        console.log(chalk.red('\nFailed to fetch projects:'), error.response?.data?.message || error.message);
+        printError('Failed to fetch projects: ' + (error.response?.data?.message || error.message));
     }
 };
 
 const handleUpdateProject = async () => {
-    console.log(chalk.blue('\n╔══════════════════════════════════════════════╗'));
-    console.log(chalk.blue('║    UPDATE PROJECT DETAILS                    ║'));
-    console.log(chalk.blue('╚══════════════════════════════════════════════╝\n'));
+    printHeader('UPDATE PROJECT DETAILS');
 
     try {
         const { idStr } = await inquirer.prompt([
@@ -182,14 +150,11 @@ const handleUpdateProject = async () => {
         ]);
         const id = parseInt(idStr);
 
-        // Fetch existing
         const project = await getProjectById(id);
         if (!project) {
-            console.log(chalk.red('Project not found.'));
+            printError('Project not found.');
             return;
         }
-
-        console.log(chalk.cyan(`\n── ${project.name} ───────────────────────────────`));
 
         const startDefault = `${project.start_date.substring(8, 10)}-${project.start_date.substring(5, 7)}-${project.start_date.substring(0, 4)}`;
         const endDefault = `${project.end_date.substring(8, 10)}-${project.end_date.substring(5, 7)}-${project.end_date.substring(0, 4)}`;
@@ -215,7 +180,6 @@ const handleUpdateProject = async () => {
             { type: 'input', name: 'total_story_points', message: 'Total Story Points   : ', default: project.total_story_points.toString() }
         ]);
 
-        console.log('──────────────────────────────────────────────');
         const { confirm } = await inquirer.prompt([
             {
                 type: 'list',
@@ -238,17 +202,15 @@ const handleUpdateProject = async () => {
                 manager_id: parseInt(answers.manager_id),
                 total_story_points: parseInt(answers.total_story_points)
             });
-            console.log(chalk.green('\nProject updated successfully!'));
+            printSuccess('Project updated successfully!');
         }
     } catch (error: any) {
-        console.log(chalk.red('\nFailed to update project:'), error.response?.data?.message || error.message);
+        printError('Failed to update project: ' + (error.response?.data?.message || error.message));
     }
 };
 
 const handleManageMilestones = async () => {
-    console.log(chalk.blue('\n╔══════════════════════════════════════════════╗'));
-    console.log(chalk.blue('║    MILESTONES                                ║'));
-    console.log(chalk.blue('╚══════════════════════════════════════════════╝\n'));
+    printHeader('MILESTONES');
 
     try {
         const { idStr } = await inquirer.prompt([
@@ -258,23 +220,13 @@ const handleManageMilestones = async () => {
 
         const project = await getProjectById(projectId);
         if (!project) {
-            console.log(chalk.red('Project not found.'));
+            printError('Project not found.');
             return;
         }
 
         while (true) {
             const milestones = await getMilestones(projectId);
-            
-            console.log(chalk.cyan(`\n── ${project.name} ───────────────────────────────`));
-            
-            const table = new Table({
-                head: ['#', 'Title', 'Due Date', 'Story Pts', 'Status'],
-                style: { head: ['cyan'] },
-                chars: { 'top': '─', 'top-mid': '─', 'top-left': '─', 'top-right': '─',
-                         'bottom': '─', 'bottom-mid': '─', 'bottom-left': '─', 'bottom-right': '─',
-                         'left': '', 'left-mid': '', 'mid': '─', 'mid-mid': '─',
-                         'right': '', 'right-mid': '', 'middle': '   ' }
-            });
+            const table = createTable(['#', 'Title', 'Due Date', 'Story Pts', 'Status']);
 
             let completedSP = 0;
             milestones.forEach((m: any, index: number) => {
@@ -290,6 +242,7 @@ const handleManageMilestones = async () => {
                 }
             });
 
+            console.log(`\n── ${project.name} ───────────────────────────────`);
             console.log(table.toString());
             const remainingSP = project.total_story_points - completedSP;
             console.log(`Total: ${project.total_story_points} SP   |   Completed: ${completedSP} SP   |   Remaining: ${remainingSP} SP\n`);
@@ -308,7 +261,6 @@ const handleManageMilestones = async () => {
             ]);
 
             if (action.includes('Add Milestone')) {
-                console.log('\n--- Add Milestone ---');
                 const answers = await inquirer.prompt([
                     { type: 'input', name: 'title', message: 'Milestone Title  : ' },
                     { type: 'input', name: 'due_date', message: 'Due Date         : (DD-MM-YYYY) ', validate: (val) => !!parseDDMMYYYY(val) || 'Invalid date' },
@@ -322,9 +274,9 @@ const handleManageMilestones = async () => {
                         story_points: parseInt(answers.story_points),
                         status: 'NOT_STARTED'
                     });
-                    console.log(chalk.green('Milestone added. ✓'));
+                    printSuccess('Milestone added.');
                 } catch (e: any) {
-                    console.log(chalk.red('\nError:'), e.response?.data?.message || e.message);
+                    printError('Error: ' + (e.response?.data?.message || e.message));
                 }
             } else if (action.includes('Update Milestone Status')) {
                 const { msIndex } = await inquirer.prompt([
@@ -348,21 +300,21 @@ const handleManageMilestones = async () => {
 
                     try {
                         await updateMilestone(projectId, mId, {
-                            ...milestones[idx], // send everything required
+                            ...milestones[idx],
                             status: newStatus 
                         });
-                        console.log(chalk.green('Milestone updated. ✓'));
+                        printSuccess('Milestone updated.');
                     } catch (e: any) {
-                        console.log(chalk.red('\nError:'), e.response?.data?.message || e.message);
+                        printError('Error: ' + (e.response?.data?.message || e.message));
                     }
                 } else {
-                    console.log(chalk.red('Invalid Milestone #.'));
+                    printError('Invalid Milestone #.');
                 }
             } else {
-                break; // Back
+                break;
             }
         }
     } catch (error: any) {
-        console.log(chalk.red('\nFailed to manage milestones:'), error.response?.data?.message || error.message);
+        printError('Failed to manage milestones: ' + (error.response?.data?.message || error.message));
     }
 };

@@ -1,7 +1,8 @@
 import { Skill, EmployeeSkill } from '../models/Skill';
-const { poolPromise } = require('../config/database');
+import { poolPromise } from '../core/database';
+import { ISkillRepository } from "../interfaces/ISkillRepository";
 
-export class SkillRepository {
+export class SkillRepository implements ISkillRepository {
     async findAll(): Promise<Skill[]> {
         const pool = await poolPromise;
         const result = await pool.request().query('SELECT * FROM skills');
@@ -34,10 +35,10 @@ export class SkillRepository {
         const result = await pool.request()
             .input('EmployeeId', employeeId)
             .query(`
-                SELECT es.employee_id, es.skill_id, es.proficiency, s.name as skill_name, s.category as skill_category
-                FROM employee_skills es
+                SELECT es.profile_id as employee_id, es.skill_id, es.proficiency, s.name as skill_name, s.category as skill_category
+                FROM employee_skills_new es
                 INNER JOIN skills s ON es.skill_id = s.id
-                WHERE es.employee_id = @EmployeeId
+                WHERE es.profile_id = @EmployeeId
             `);
         return result.recordset;
     }
@@ -49,7 +50,7 @@ export class SkillRepository {
             .input('SkillId', skillId)
             .input('Proficiency', proficiency)
             .query(`
-                INSERT INTO employee_skills (employee_id, skill_id, proficiency)
+                INSERT INTO employee_skills_new (profile_id, skill_id, proficiency)
                 VALUES (@EmployeeId, @SkillId, @Proficiency)
             `);
     }
@@ -61,9 +62,9 @@ export class SkillRepository {
             .input('SkillId', skillId)
             .input('Proficiency', proficiency)
             .query(`
-                UPDATE employee_skills 
+                UPDATE employee_skills_new 
                 SET proficiency = @Proficiency
-                WHERE employee_id = @EmployeeId AND skill_id = @SkillId
+                WHERE profile_id = @EmployeeId AND skill_id = @SkillId
             `);
     }
 
@@ -73,8 +74,8 @@ export class SkillRepository {
             .input('EmployeeId', employeeId)
             .input('SkillId', skillId)
             .query(`
-                DELETE FROM employee_skills
-                WHERE employee_id = @EmployeeId AND skill_id = @SkillId
+                DELETE FROM employee_skills_new
+                WHERE profile_id = @EmployeeId AND skill_id = @SkillId
             `);
     }
 }

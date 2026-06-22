@@ -1,30 +1,21 @@
 import { Router } from 'express';
-import { 
-    getAllProjects, 
-    getProjectById, 
-    createProject, 
-    updateProject, 
-    getMilestones, 
-    addMilestone, 
-    updateMilestone, 
-    removeMilestone 
-} from '../controllers/ProjectController';
-import { authenticateJWT, authorizeRole } from '../middlewares/authMiddleware';
+import { projectController } from '../core/DependencyContainer';
+import { authenticateJWT, authorizePermission } from '../middlewares/authMiddleware';
 
 const router = Router();
 
-// Only Admins and Managers can manage projects
 router.use(authenticateJWT);
-router.use(authorizeRole(['Admin', 'Manager']));
 
-router.get('/', getAllProjects);
-router.post('/', createProject);
-router.get('/:id', getProjectById);
-router.put('/:id', updateProject);
+const requireManage = authorizePermission('MANAGE_PROJECTS');
 
-router.get('/:id/milestones', getMilestones);
-router.post('/:id/milestones', addMilestone);
-router.put('/:id/milestones/:milestoneId', updateMilestone);
-router.delete('/:id/milestones/:milestoneId', removeMilestone);
+router.get('/', projectController.getAllProjects);
+router.post('/', requireManage, projectController.createProject);
+router.get('/:id', projectController.getProjectById);
+router.put('/:id', requireManage, projectController.updateProject);
+
+router.get('/:id/milestones', projectController.getMilestones);
+router.post('/:id/milestones', requireManage, projectController.addMilestone);
+router.put('/:id/milestones/:milestoneId', requireManage, projectController.updateMilestone);
+router.delete('/:id/milestones/:milestoneId', requireManage, projectController.removeMilestone);
 
 export default router;

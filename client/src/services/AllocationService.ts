@@ -5,8 +5,8 @@ export const getAllAllocations = async () => {
     return response.data;
 };
 
-export const getAllocationsByEmployee = async (employeeId: number) => {
-    const response = await apiClient.get(`/allocations/employee/${employeeId}`);
+export const getAllocationsByProfile = async (profileId: number) => {
+    const response = await apiClient.get(`/allocations/profile/${profileId}`);
     return response.data;
 };
 
@@ -22,5 +22,10 @@ export const createAllocation = async (allocationData: any) => {
 
 export const deleteAllocation = async (id: number) => {
     const response = await apiClient.delete(`/allocations/${id}`);
+    return response.data;
+};
+
+export const endAllocation = async (id: number) => {
+    const response = await apiClient.put(`/allocations/${id}/end`);
     return response.data;
 };

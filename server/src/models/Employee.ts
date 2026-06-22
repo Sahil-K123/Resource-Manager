@@ -1,20 +1,21 @@
-import { User } from './User';
-import { EmployeeSkill } from './Skill';
+export interface EmployeeSkill {
+    skill_id: number;
+    skill_name?: string;
+    proficiency: 'Beginner' | 'Intermediate' | 'Advanced';
+}
 
 export interface Employee {
     id: number;
     user_id: number;
     department?: string;
     manager_id?: number;
+    status: 'Bench' | 'Allocated' | 'Inactive';
+    skills?: EmployeeSkill[];
+    full_name?: string;
+    email?: string;
+    is_active?: boolean;
     created_at?: Date;
-    updated_at?: Date;
-    
-    // Joined data from User
-    user?: Partial<User>;
-    
-    // Joined data for Manager
+    updated_at?: Date;
     manager_name?: string;
-    
-    // Joined data for Skills
-    skills?: EmployeeSkill[];
+    timesheet_frozen?: boolean;
 }

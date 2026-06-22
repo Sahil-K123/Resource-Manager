@@ -1,8 +1,9 @@
-import { poolPromise } from '../config/database';
+import { poolPromise } from '../core/database';
 import { Project, Milestone } from '../models/Project';
+import { ProjectStatus, ProjectHealth, MilestoneStatus } from '../core/constants';
+import { IProjectRepository } from "../interfaces/IProjectRepository";
 
-export class ProjectRepository {
-    // ---- PROJECT METHODS ----
+export class ProjectRepository implements IProjectRepository {
     
     async findAll(): Promise<Project[]> {
         const pool = await poolPromise;
@@ -10,9 +11,9 @@ export class ProjectRepository {
             SELECT 
                 p.*,
                 u.full_name as manager_name,
-                (SELECT SUM(m.story_points) FROM milestones m WHERE m.project_id = p.id AND m.status = 'DONE') as completed_story_points
+                (SELECT SUM(m.story_points) FROM milestones m WHERE m.project_id = p.id AND m.status = '${MilestoneStatus.DONE}') as completed_story_points
             FROM projects p
-            LEFT JOIN employees e ON p.manager_id = e.id
+            LEFT JOIN employee_profiles e ON p.manager_id = e.id
             LEFT JOIN users u ON e.user_id = u.id
         `);
         return result.recordset;
@@ -26,9 +27,9 @@ export class ProjectRepository {
                 SELECT 
                     p.*,
                     u.full_name as manager_name,
-                    (SELECT SUM(m.story_points) FROM milestones m WHERE m.project_id = p.id AND m.status = 'DONE') as completed_story_points
+                    (SELECT SUM(m.story_points) FROM milestones m WHERE m.project_id = p.id AND m.status = '${MilestoneStatus.DONE}') as completed_story_points
                 FROM projects p
-                LEFT JOIN employees e ON p.manager_id = e.id
+                LEFT JOIN employee_profiles e ON p.manager_id = e.id
                 LEFT JOIN users u ON e.user_id = u.id
                 WHERE p.id = @id
             `);
@@ -42,7 +43,7 @@ export class ProjectRepository {
             .input('description', project.description)
             .input('start_date', project.start_date)
             .input('end_date', project.end_date)
-            .input('status', project.status || 'PLANNED')
+            .input('status', project.status || ProjectStatus.PLANNED)
             .input('manager_id', project.manager_id)
             .input('total_story_points', project.total_story_points || 0)
             .query(`
@@ -71,9 +72,7 @@ export class ProjectRepository {
                     total_story_points = @total_story_points, updated_at = GETDATE()
                 WHERE id = @id
             `);
-    }
-
-    // ---- MILESTONE METHODS ----
+    }
 
     async findMilestonesByProjectId(projectId: number): Promise<Milestone[]> {
         const pool = await poolPromise;
@@ -90,7 +89,7 @@ export class ProjectRepository {
             .input('title', milestone.title)
             .input('due_date', milestone.due_date)
             .input('story_points', milestone.story_points)
-            .input('status', milestone.status || 'NOT_STARTED')
+            .input('status', milestone.status || MilestoneStatus.NOT_STARTED)
             .query(`
                 INSERT INTO milestones (project_id, title, due_date, story_points, status)
                 VALUES (@project_id, @title, @due_date, @story_points, @status)
@@ -118,5 +117,23 @@ export class ProjectRepository {
         await pool.request()
             .input('id', id)
             .query(`DELETE FROM milestones WHERE id = @id`);
+    }
+
+    async flagAtRiskProjects(): Promise<number> {
+        const pool = await poolPromise;
+        const result = await pool.request().query(`
+            UPDATE projects
+            SET health_status = '${ProjectHealth.AT_RISK}', updated_at = GETDATE()
+            WHERE id IN (
+                SELECT DISTINCT project_id
+                FROM milestones
+                WHERE status != '${MilestoneStatus.DONE}' AND due_date < CAST(GETDATE() AS DATE)
+            )
+            AND status = '${ProjectStatus.ACTIVE}'
+            AND (health_status IS NULL OR health_status != '${ProjectHealth.AT_RISK}');
+
+            SELECT @@ROWCOUNT as count;
+        `);
+        return result.recordset[0]?.count || 0;
     }
 }

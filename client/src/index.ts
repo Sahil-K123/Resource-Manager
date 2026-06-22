@@ -1,13 +1,15 @@
 import inquirer from 'inquirer';
 import chalk from 'chalk';
-import { showLoginScreen } from './screens/AuthScreen.js';
-import { showChangePasswordScreen } from './screens/ChangePasswordScreen.js';
-import { showUserMenu } from './screens/UserScreen.js';
-import { showEmployeeMenu } from './screens/EmployeeScreen.js';
-import { showProjectMenu } from './screens/ProjectScreen.js';
-import { showAdminAllocations } from './screens/AllocationScreen.js';
-import { showManagerMenu } from './screens/ManagerScreen.js';
-import { TimesheetScreen } from './screens/TimesheetScreen.js';
+import { showLoginScreen } from './screens/auth/AuthScreen.js';
+import { showChangePasswordScreen } from './screens/auth/ChangePasswordScreen.js';
+import { showUserMenu } from './screens/admin/UserScreen.js';
+import { showEmployeeMenu } from './screens/admin/EmployeeScreen.js';
+import { showProjectMenu } from './screens/manager/ProjectScreen.js';
+import { showAdminAllocations } from './screens/admin/AllocationScreen.js';
+import { showManagerMenu } from './screens/manager/ManagerScreen.js';
+import { TimesheetScreen } from './screens/shared/TimesheetScreen.js';
+import { showAIScreen } from './screens/ai/AIScreen.js';
+import { showSystemConfigScreen } from './screens/admin/SystemConfigScreen.js';
 import { state } from './utils/AppState.js';
 
 const showMainMenu = async () => {
@@ -17,7 +19,7 @@ const showMainMenu = async () => {
         let title = '';
         if (user?.role === 'Admin') title = 'ADMIN PANEL';
         else if (user?.role === 'Manager') title = 'MANAGER DASHBOARD';
-        else title = 'EMPLOYEE PORTAL';
+        else title = 'RESOURCE PORTAL';
 
         const now = new Date();
         const dateStr = `${now.getDate().toString().padStart(2, '0')}-${now.toLocaleString('default', { month: 'short' })}-${now.getFullYear()}  ${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
@@ -32,11 +34,12 @@ const showMainMenu = async () => {
         let choices: string[] = [];
         if (user?.role === 'Admin') {
             choices = [
-                '1. Manage Users',
-                '2. Manage Employees',
-                '3. Manage Projects',
-                '4. View All Allocations',
-                '5. Logout'
+                '1. MANAGE RESOURCES',
+                '2. Manage Projects',
+                '3. View All Allocations',
+                '4. Manage Users',
+                '5. System Configuration',
+                '6. Logout'
             ];
         } else if (user?.role === 'Manager') {
             choices = [
@@ -77,7 +80,7 @@ const showMainMenu = async () => {
 
         if (action.includes('Manage Users')) {
             await showUserMenu();
-        } else if (action.includes('Manage Employees')) {
+        } else if (action.includes('Manage Resources')) {
             await showEmployeeMenu();
         } else if (action.includes('Manage Projects')) {
             await showProjectMenu();
@@ -87,6 +90,10 @@ const showMainMenu = async () => {
             await showManagerMenu();
         } else if (action.includes('Timesheet')) {
             await TimesheetScreen.showMenu();
+        } else if (action.includes('AI Assistant')) {
+            await showAIScreen();
+        } else if (action.includes('System Configuration')) {
+            await showSystemConfigScreen();
         } else if (action.includes('Logout')) {
             state.clearAuth();
             console.log(chalk.green('\nLogged out successfully.'));

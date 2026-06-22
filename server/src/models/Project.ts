@@ -20,9 +20,7 @@ export interface Project {
     total_story_points: number;
     health_status: string;
     created_at?: Date;
-    updated_at?: Date;
-    
-    // Joined details
+    updated_at?: Date;
     manager_name?: string;
     completed_story_points?: number; // Aggregated from milestones
 }

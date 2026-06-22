@@ -1,10 +1,10 @@
 import { Router } from 'express';
-import { login, changePassword } from '../controllers/AuthController';
+import { authController } from '../core/DependencyContainer';
 import { authenticateJWT } from '../middlewares/authMiddleware';
 
 const router = Router();
 
-router.post('/login', login);
-router.post('/change-password', authenticateJWT, changePassword);
+router.post('/authController.login', authController.login);
+router.post('/change-password', authenticateJWT, authController.changePassword);
 
 export default router;

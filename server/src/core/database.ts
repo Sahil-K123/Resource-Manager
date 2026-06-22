@@ -1,7 +1,7 @@
 import sql from 'mssql';
 import dotenv from 'dotenv';
 
-dotenv.config();
+dotenv.config({ path: './env/.env' });
 
 const config: sql.config = {
     user: process.env.DB_USER || 'sa',

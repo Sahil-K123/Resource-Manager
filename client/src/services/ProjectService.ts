@@ -1,7 +1,8 @@
 import apiClient from '../utils/apiClient.js';
 
-export const getAllProjects = async () => {
-    const response = await apiClient.get('/projects');
+export const getAllProjects = async (managerId?: number) => {
+    const url = managerId ? `/projects?managerId=${managerId}` : '/projects';
+    const response = await apiClient.get(url);
     return response.data;
 };
 

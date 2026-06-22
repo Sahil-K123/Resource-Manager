@@ -1,30 +1,21 @@
 import { Router } from 'express';
-import { 
-    getAllEmployees, 
-    updateEmployeeDepartment, 
-    assignManager, 
-    getEmployeeSkills, 
-    addEmployeeSkill, 
-    updateEmployeeSkill, 
-    removeEmployeeSkill,
-    getEmployeeByUserId,
-    getTeamByManagerId
-} from '../controllers/EmployeeController';
-import { authenticateJWT, authorizeRole } from '../middlewares/authMiddleware';
+import { employeeController } from '../core/DependencyContainer';
+import { authenticateJWT, authorizePermission, authorizeRole } from '../middlewares/authMiddleware';
 
 const router = Router();
 
 router.use(authenticateJWT);
 
-router.get('/', authorizeRole(['Admin', 'Manager']), getAllEmployees);
-router.get('/user/:userId', getEmployeeByUserId);
-router.get('/manager/:managerId', authorizeRole(['Admin', 'Manager']), getTeamByManagerId);
-router.put('/:id/department', authorizeRole(['Admin', 'Manager']), updateEmployeeDepartment);
-router.put('/:id/manager', assignManager);
+router.get('/', authorizeRole(['Admin', 'Manager']), employeeController.getAllEmployees);
+router.get('/user/:userId', employeeController.getEmployeeByUserId);
+router.get('/manager/:managerId', authorizePermission('VIEW_TEAM_RESOURCES'), employeeController.getTeamByManagerId);
+router.put('/:id/department', authorizePermission('MANAGE_USERS'), employeeController.updateDepartment);
+router.put('/:id/manager', authorizePermission('MANAGE_USERS'), employeeController.assignManager);
 
-router.get('/:id/skills', getEmployeeSkills);
-router.post('/:id/skills', addEmployeeSkill);
-router.put('/:id/skills/:skillId', updateEmployeeSkill);
-router.delete('/:id/skills/:skillId', removeEmployeeSkill);
+router.get('/:id/skills', employeeController.getEmployeeSkills);
+router.post('/:id/skills', employeeController.addSkillToEmployee);
+router.put('/:id/skills/:skillId', employeeController.updateEmployeeSkillProficiency);
+router.delete('/:id/skills/:skillId', employeeController.removeSkillFromEmployee);
+router.get('/:id/activity-tags', employeeController.getRecentActivityTags);
 
 export default router;

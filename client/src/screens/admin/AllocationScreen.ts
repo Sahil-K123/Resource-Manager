@@ -1,8 +1,7 @@
 import inquirer from 'inquirer';
 import chalk from 'chalk';
-// @ts-ignore
 import Table from 'cli-table3';
-import { getAllAllocations } from '../services/AllocationService.js';
+import { getAllAllocations } from '../../services/AllocationService.js';
 
 const formatDDMMMYY = (dateStr: string) => {
     const d = new Date(dateStr);
@@ -17,14 +16,16 @@ export const showAdminAllocations = async () => {
 
     try {
         const allocations = await getAllAllocations();
-        
+
         const table = new Table({
             head: ['Employee', 'Project', '%', 'From', 'To'],
             style: { head: ['cyan'] },
-            chars: { 'top': '─', 'top-mid': '─', 'top-left': '─', 'top-right': '─',
-                     'bottom': '─', 'bottom-mid': '─', 'bottom-left': '─', 'bottom-right': '─',
-                     'left': '', 'left-mid': '', 'mid': '─', 'mid-mid': '─',
-                     'right': '', 'right-mid': '', 'middle': '   ' }
+            chars: {
+                'top': '─', 'top-mid': '─', 'top-left': '─', 'top-right': '─',
+                'bottom': '─', 'bottom-mid': '─', 'bottom-left': '─', 'bottom-right': '─',
+                'left': '', 'left-mid': '', 'mid': '─', 'mid-mid': '─',
+                'right': '', 'right-mid': '', 'middle': '   '
+            }
         });
 
         allocations.forEach((a: any) => {

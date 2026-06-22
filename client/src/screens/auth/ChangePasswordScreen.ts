@@ -1,7 +1,7 @@
 import inquirer from 'inquirer';
 import chalk from 'chalk';
-import apiClient from '../utils/apiClient.js';
-import { state } from '../utils/AppState.js';
+import apiClient from '../../utils/apiClient.js';
+import { state } from '../../utils/AppState.js';
 
 export const showChangePasswordScreen = async (): Promise<void> => {
     console.log(chalk.cyan(`

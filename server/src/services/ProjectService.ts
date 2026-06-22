@@ -1,11 +1,13 @@
 import { ProjectRepository } from '../repositories/ProjectRepository';
 import { Project, Milestone } from '../models/Project';
+import { IProjectService } from "../interfaces/IProjectService";
+import { IProjectRepository } from "../interfaces/IProjectRepository";
 
-export class ProjectService {
-    private projectRepository: ProjectRepository;
+export class ProjectService implements IProjectService {
+    private projectRepository: IProjectRepository;
 
-    constructor() {
-        this.projectRepository = new ProjectRepository();
+    constructor(projectRepository: IProjectRepository) {
+        this.projectRepository = projectRepository;
     }
 
     async getAllProjects(): Promise<Project[]> {
@@ -40,9 +42,7 @@ export class ProjectService {
         if (start > end) {
             throw new Error('Start date cannot be after end date');
         }
-    }
-
-    // Milestones
+    }
     async getMilestones(projectId: number): Promise<Milestone[]> {
         return await this.projectRepository.findMilestonesByProjectId(projectId);
     }
@@ -90,6 +90,17 @@ export class ProjectService {
             if (dueDate < pStart || dueDate > pEnd) {
                 throw new Error('Milestone due date must be between the project start and end dates');
             }
+        }
+    }
+
+    async updateHealthStatuses(): Promise<void> {
+        try {
+            console.log('Syncing project health statuses...');
+            const count = await this.projectRepository.flagAtRiskProjects();
+            console.log(`Successfully synced project health. At risk projects flagged: ${count}`);
+        } catch (error) {
+            console.error('Error syncing project health:', error);
+            throw error;
         }
     }
 }

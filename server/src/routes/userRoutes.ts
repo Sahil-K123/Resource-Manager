@@ -1,14 +1,15 @@
 import { Router } from 'express';
-import { createUser, getAllUsers, deactivateUser } from '../controllers/UserController';
-import { authenticateJWT, authorizeRole } from '../middlewares/authMiddleware';
+import { userController } from '../core/DependencyContainer';
+import { authenticateJWT, authorizePermission } from '../middlewares/authMiddleware';
 
 const router = Router();
 
-// All user routes require Admin privileges
-router.use(authenticateJWT, authorizeRole(['Admin']));
+router.use(authenticateJWT, authorizePermission('MANAGE_USERS'));
 
-router.post('/', createUser);
-router.get('/', getAllUsers);
-router.put('/:id/deactivate', deactivateUser);
+router.post('/', userController.createUser);
+router.get('/', userController.getAllUsers);
+router.put('/:id/deactivate', userController.deactivateUser);
+router.put('/:id/reactivate', userController.reactivateUser);
+router.put('/:identifier/reset-password', userController.resetPassword);
 
 export default router;

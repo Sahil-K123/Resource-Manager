@@ -1,12 +1,13 @@
 import { Router } from 'express';
-import { submitTimesheet, getMyTimesheets, getMyTimesheetDetails } from '../controllers/TimesheetController';
-import { authenticateJWT, authorizeRole } from '../middlewares/authMiddleware';
+import { timesheetController } from '../core/DependencyContainer';
+import { authenticateJWT, authorizePermission } from '../middlewares/authMiddleware';
 
 const router = Router();
 
-// Employee endpoints
-router.post('/', authenticateJWT, authorizeRole(['Employee', 'Manager']), submitTimesheet);
-router.get('/me', authenticateJWT, authorizeRole(['Employee', 'Manager']), getMyTimesheets);
-router.get('/me/:date', authenticateJWT, authorizeRole(['Employee', 'Manager']), getMyTimesheetDetails);
+router.post('/', authenticateJWT, authorizePermission('SUBMIT_TIMESHEET'), timesheetController.submitTimesheet);
+router.get('/me', authenticateJWT, authorizePermission('VIEW_OWN_TIMESHEETS'), timesheetController.getMyTimesheets);
+router.get('/me/:date', authenticateJWT, authorizePermission('VIEW_OWN_TIMESHEETS'), timesheetController.getMyTimesheetDetails);
+
+router.get('/team/:date', authenticateJWT, authorizePermission('VIEW_TEAM_TIMESHEETS'), timesheetController.getTeamTimesheets);
 
 export default router;
